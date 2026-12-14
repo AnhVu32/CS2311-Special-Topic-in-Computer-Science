@@ -152,6 +152,10 @@ def extract_code_block(text: str) -> Optional[str]:
     if not text:
         return None
     text = strip_think_blocks(text)
+    if "```" not in text:  # 'python\n<code>' không có fence (qwen2.5-coder:7b); bản vá 20/11 dùng khi chấm
+        head, _, rest = text.lstrip().partition("\n")
+        if head.strip().lower() in _PYTHON_TAGS and rest.strip():
+            return rest.strip()
     blocks = []
     for tag, body in _FENCE_RE.findall(text):
         tag = tag.strip().lower()

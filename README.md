@@ -262,12 +262,33 @@ Hướng dẫn đầy đủ (Secrets, GPU, chạy nền 12 giờ, chạy tiếp 
 
 ## 4. Demo web (Gradio)
 
+Demo dùng đúng cách đã đánh giá ở đợt 2, cùng hàm với `run_benchmark`:
+- KB `all_models_clean`, bỏ 40 mục có test bị sửa, còn 391 mục.
+- Câu tiếng Việt được dịch sang tiếng Anh, rồi truy hồi 2 ví dụ gần nhất bằng `mxbai-embed-large`.
+- Few-shot gồm đề + 1 assert + lời giải, prompt EvalPlus, greedy.
+- Phần giải thích tiếng Việt chỉ có ở demo.
+
+Embedding luôn chạy qua Ollama trên máy.
+
 ```bash
-python -m agent0.scripts.run_demo --provider ollama-cloud --model gemma3:12b
-python -m agent0.scripts.run_demo --provider ollama --model qwen2.5-coder:7b     # model local
+ollama pull mxbai-embed-large                                                   # bắt buộc nếu muốn dùng KB
+python -m agent0.scripts.run_demo --provider ollama --model gemma3:4b           # model chạy trên máy (ollama pull gemma3:4b)
+python -m agent0.scripts.run_demo --provider ollama-cloud --model gemma3:4b     # Ollama Cloud: OLLAMA_API_KEY trong .env
 ```
 
-Mở http://localhost:7860. Nhập đề tiếng Việt hoặc tiếng Anh; trả về code Python, giải thích và các bài tương tự lấy từ KB. Mặc định chỉ mở trên máy mình (`127.0.0.1`); thêm `--host 0.0.0.0` nếu muốn máy khác trong mạng truy cập. Không dựng được index KB (chưa có `mxbai-embed-large`) thì demo vẫn chạy, chỉ không dùng KB.
+Mở http://127.0.0.1:7860, nhập đề tiếng Việt hoặc tiếng Anh. Demo trả về:
+- code Python và phần giải thích;
+- câu hỏi đã dịch sang tiếng Anh;
+- các bài tương tự lấy từ KB, kèm cosine.
+
+Lần đầu chạy, demo nhúng 391 mục KB rồi lưu cache `Data/knowledge_base/all_models_clean/knowledge_base.index.json`. Nếu không dựng được index KB (Ollama chưa chạy hoặc chưa có `mxbai-embed-large`), demo vẫn chạy nhưng không dùng KB.
+
+Tuỳ chọn:
+- `--n_examples`: số ví dụ, mặc định 2.
+- `--kb_path`: dùng KB khác.
+- `--keep_test_repaired`: giữ các mục có test bị sửa.
+- `--share`: tạo link công khai tạm thời.
+- `--host 0.0.0.0`: cho máy khác trong mạng truy cập.
 
 ## 5. Dùng trong code Python
 

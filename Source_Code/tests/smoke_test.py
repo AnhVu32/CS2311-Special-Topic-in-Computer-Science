@@ -268,6 +268,7 @@ def test_extract_code_block():
     assert extract_code_block(think) == "def right():\n    return 3"
     assert extract_code_block("```python\ndef cut():\n    return 4") == "def cut():\n    return 4"
     assert extract_code_block("```bash\nls\n```") is None and extract_code_block("no code") is None
+    assert extract_code_block("python\ndef f():\n    return 1") == "def f():\n    return 1"
 
 
 def test_strict_check():
